@@ -1,4 +1,4 @@
-import { model, models, Schema , Types} from "mongoose";
+import { HydratedDocument, model, models, Schema , Types} from "mongoose";
 
 export enum GenderEnum {
     MALE="MALE",
@@ -68,3 +68,4 @@ userSchema.virtual("username").set(function(value:string){
 })
 
 export const userModel = models.User || model("user", userSchema)
+export type IUserDocument = HydratedDocument<IUser>

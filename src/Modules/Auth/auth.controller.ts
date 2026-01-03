@@ -1,11 +1,12 @@
 import { Router } from "express";
 import authServices from "./auth.services";
 import { validation } from "../../Middlewares/validation.middleware";
-import { signUpSchema } from "./auth.validation";
+import { confirmEmailSchema, signUpSchema } from "./auth.validation";
 
 const router :Router= Router()
 
-router.get('/signup',validation(signUpSchema), authServices.signup)
-router.get('/login', authServices.login)
+router.post('/signup',validation(signUpSchema), authServices.signup)
+router.post('/login', authServices.login)
+router.patch('/confirm-email',validation(confirmEmailSchema), authServices.confirmEmail)
 
 export default router

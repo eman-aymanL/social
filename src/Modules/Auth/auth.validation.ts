@@ -1,6 +1,24 @@
 import * as z from 'zod';
 import { generalFiels } from '../../Middlewares/validation.middleware';
 
+export const loginSchema = {
+    body: z.strictObject({
+        email: generalFiels.email,
+        password:generalFiels.password,
+    })
+   
+}
+
+
+export const confirmEmailSchema = {
+    body: z.strictObject({
+        email: generalFiels.email,
+        otp:generalFiels.otp,
+    })
+   
+}
+
+
 
 export const signUpSchema = {
     body: z.strictObject({
@@ -28,10 +46,4 @@ export const signUpSchema = {
     })
 };
 
-export const loginSchema = {
-    body: z.strictObject({
-        email: generalFiels.email,
-        password:generalFiels.password,
-    })
-   
-}
+

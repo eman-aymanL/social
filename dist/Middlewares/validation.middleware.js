@@ -69,5 +69,6 @@ exports.generalFiels = {
         .max(30, { error: 'username must be at most 3 characterlong' }),
     email: z.email({ error: 'invalid Email address' }),
     password: z.string(),
-    confirmPassword: z.string()
+    confirmPassword: z.string(),
+    otp: z.string().regex(/^\d{6}$/)
 };

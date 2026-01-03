@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.globalErrorHandler = exports.ConflictdException = exports.NotFoundException = exports.BadRequestException = exports.ApplicationException = void 0;
+exports.globalErrorHandler = exports.ForbiddenException = exports.UnAuthorizedException = exports.ConflictdException = exports.NotFoundException = exports.BadRequestException = exports.ApplicationException = void 0;
 class ApplicationException extends Error {
     statusCode;
     constructor(message, statusCode = 400, options) {
@@ -28,6 +28,18 @@ class ConflictdException extends ApplicationException {
     }
 }
 exports.ConflictdException = ConflictdException;
+class UnAuthorizedException extends ApplicationException {
+    constructor(message, options) {
+        super(message, 401, options);
+    }
+}
+exports.UnAuthorizedException = UnAuthorizedException;
+class ForbiddenException extends ApplicationException {
+    constructor(message, options) {
+        super(message, 403, options);
+    }
+}
+exports.ForbiddenException = ForbiddenException;
 exports.globalErrorHandler = ((error, req, res, next) => {
     res.status(error.statusCode || 500).json({
         message: error.message || "Something went wrong",

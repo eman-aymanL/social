@@ -33,9 +33,21 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.loginSchema = exports.signUpSchema = void 0;
+exports.signUpSchema = exports.confirmEmailSchema = exports.loginSchema = void 0;
 const z = __importStar(require("zod"));
 const validation_middleware_1 = require("../../Middlewares/validation.middleware");
+exports.loginSchema = {
+    body: z.strictObject({
+        email: validation_middleware_1.generalFiels.email,
+        password: validation_middleware_1.generalFiels.password,
+    })
+};
+exports.confirmEmailSchema = {
+    body: z.strictObject({
+        email: validation_middleware_1.generalFiels.email,
+        otp: validation_middleware_1.generalFiels.otp,
+    })
+};
 exports.signUpSchema = {
     body: z.strictObject({
         username: validation_middleware_1.generalFiels.username,
@@ -58,11 +70,5 @@ exports.signUpSchema = {
                 });
             }
         }
-    })
-};
-exports.loginSchema = {
-    body: z.strictObject({
-        email: validation_middleware_1.generalFiels.email,
-        password: validation_middleware_1.generalFiels.password,
     })
 };

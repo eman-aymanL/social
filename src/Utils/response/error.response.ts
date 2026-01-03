@@ -31,6 +31,16 @@ export class ConflictdException extends ApplicationException{
         super(message,409,options)
     }
 }
+export class UnAuthorizedException extends ApplicationException{
+    constructor(message:string,options?: ErrorOptions){
+        super(message,401,options)
+    }
+}
+export class ForbiddenException extends ApplicationException{
+    constructor(message:string,options?: ErrorOptions){
+        super(message,403,options)
+    }
+}
 
 export const globalErrorHandler =(
     (error: IError, req: Request, res: Response, next: NextFunction) => {
