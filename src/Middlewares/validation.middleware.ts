@@ -2,6 +2,7 @@ import { NextFunction,Request,Response } from "express";
 import { ZodError, ZodType } from "zod";
 import { BadRequestException } from "../Utils/response/error.response";
 import * as z from 'zod'
+import { Types } from 'mongoose';
 type keyReqType = keyof Request;
 type schemaType = Partial<Record<keyReqType,ZodType>>
 
@@ -48,5 +49,31 @@ export const generalFiels={
             email:z.email({error:'invalid Email address'}),
             password:z.string(),
             confirmPassword :z.string(),
-            otp: z.string().regex(/^\d{6}$/)
+            otp: z.string().regex(/^\d{6}$/),
+            file: function(mimetype: string[]) {
+  return z
+    .strictObject({
+      fieldname: z.string(),
+      originalname: z.string(),
+      encoding: z.string(),
+      mimetype: z.enum(mimetype),
+      buffer: z.any().optional(),
+      path: z.string().optional(),
+      size: z.number(),
+    })
+    .refine(
+      (data) => {
+        return data.path || data.buffer;
+      },
+      { error: "Please provide a file" }
+    );
+},
+
+id: z.string().refine(
+  (data) => {
+    return Types.ObjectId.isValid(data);
+  },
+   {error: "Invalid tag id"} 
+),
+
 }

@@ -2,19 +2,14 @@ import { NextFunction ,Request,Response} from "express";
 import { IUserDocument, RoleEnum } from "../DB/models/user.model";
 import { decodedToken , TokenTypeEnum } from "../Utils/security/token";
 import { BadRequestException, ForbiddenException } from "../Utils/response/error.response";
-import { JwtPayload } from "jsonwebtoken";
 
 
-export interface IAuthRequest extends Request{
-    decoded:JwtPayload,
-    user:IUserDocument,
-}
 
 export const authentication =(
     tokenType:TokenTypeEnum=TokenTypeEnum.ACCESS,
     accessRoles: RoleEnum[]=[]
 ) =>{
-    return async (req:IAuthRequest,res:Response,next:NextFunction)=>{
+    return async (req:Request,res:Response,next:NextFunction)=>{
         if(!req.headers.authorization)
             throw new BadRequestException("Missing Authorzation Header")
     

@@ -1,8 +1,10 @@
 import {sign, verify,SignOptions, Secret, JwtPayload } from "jsonwebtoken";
 import { RoleEnum,  userModel } from "../../DB/models/user.model";
 import {v4 as uuid} from 'uuid'
-import { NotFoundException, UnAuthorizedException } from "../response/error.response";
+import { BadRequestException, NotFoundException, UnAuthorizedException } from "../response/error.response";
 import { UserRepository } from "../../DB/repository/user.repository";
+import { TokenRepository } from "../../DB/repository/token.repository";
+import { TokenModel } from "../../DB/models/token.model ";
 
 
 
@@ -13,6 +15,12 @@ export enum SignatureLevelEnum{
 export enum TokenTypeEnum{
     ACCESS="ACCESS",
     REFRESH="REFRESH"
+}
+
+
+export enum LogoutEnum{
+    ONLY="ONLY",
+    ALL="ALL"
 }
 
 export const generateToken = async({
@@ -118,6 +126,7 @@ export const decodedToken = async ({
     tokenType?: TokenTypeEnum;  
 }) => {  
     const UserModel = new UserRepository(userModel)
+    const tokenModel = new TokenRepository(TokenModel)
     const [bearer, token] = authorization.split(" ");
     if (!bearer || !token) throw new UnAuthorizedException("Missing Token Parts");  
 
@@ -133,10 +142,29 @@ export const decodedToken = async ({
     if(!decoded?._id || !decoded.iat)
         throw new UnAuthorizedException("Invalid Token Payload")
 
+    if(await tokenModel.findOne({filter:{_id:{jti:decoded.jti}}}))
+        throw new NotFoundException("Invalid or old login credentials")
+
     const user = await UserModel.findOne({filter:{_id:decoded._id}})
 
     if(!user) throw new NotFoundException('user Not Found')
 
-        return {user,decoded}
+
+
+
+    return {user,decoded}
 
 };
+export const createRevokeToken= async (decoded:JwtPayload)=>{
+    const tokenModel = new TokenRepository(TokenModel)
+    const [results] = await tokenModel.create({
+        data:
+        [{
+            jti:decoded.jti as string,
+            expiresin:decoded.iat as number,
+            userId:decoded._id
+        }]
+    }) || []
+    if(!results) throw new BadRequestException("Fail to revoke token")
+        return results
+    }

@@ -34,18 +34,14 @@ class AuthenticationService {
                     {
                         username,
                         email,
-                        password:await generateHash(password),
-                        confirmEmailOTP:await generateHash(otp)
+                        password,
+                        confirmEmailOTP:`${otp}`
             
             }],
             options:{validateBeforeSave:true}
             });
 
-            await emailEvent.emit('confirmEmail',{
-                to:email,
-                username,
-                otp
-            })
+          
 
          
         return res.status(201).json({message:'user created successfully',user})

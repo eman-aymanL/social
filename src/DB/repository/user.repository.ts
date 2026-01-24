@@ -22,4 +22,7 @@ export class UserRepository extends DatabaseRepository<IUser>{
             }
             return user;
         }
+        async find({ filter }: { filter: any }) {
+    return this.model.find(filter);
+  }
 }

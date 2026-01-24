@@ -36,6 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.generalFiels = exports.validation = void 0;
 const error_response_1 = require("../Utils/response/error.response");
 const z = __importStar(require("zod"));
+const mongoose_1 = require("mongoose");
 const validation = (schema) => {
     return (req, res, next) => {
         const validationErrors = [];
@@ -70,5 +71,23 @@ exports.generalFiels = {
     email: z.email({ error: 'invalid Email address' }),
     password: z.string(),
     confirmPassword: z.string(),
-    otp: z.string().regex(/^\d{6}$/)
+    otp: z.string().regex(/^\d{6}$/),
+    file: function (mimetype) {
+        return z
+            .strictObject({
+            fieldname: z.string(),
+            originalname: z.string(),
+            encoding: z.string(),
+            mimetype: z.enum(mimetype),
+            buffer: z.any().optional(),
+            path: z.string().optional(),
+            size: z.number(),
+        })
+            .refine((data) => {
+            return data.path || data.buffer;
+        }, { error: "Please provide a file" });
+    },
+    id: z.string().refine((data) => {
+        return mongoose_1.Types.ObjectId.isValid(data);
+    }, { error: "Invalid tag id" }),
 };
